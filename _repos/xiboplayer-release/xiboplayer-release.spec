@@ -1,6 +1,6 @@
 Name:           xiboplayer-release
 Version:        %{_version}
-Release:        7%{?dist}
+Release:        8%{?dist}
 Summary:        Xibo Players repository configuration
 License:        MIT
 URL:            https://dl.xiboplayer.org
@@ -28,6 +28,10 @@ install -pm 0644 %{SOURCE2} %{buildroot}%{_sysconfdir}/yum.repos.d/copr-keyd.rep
 %{_sysconfdir}/pki/rpm-gpg/RPM-GPG-KEY-xiboplayer
 
 %changelog
+* Tue Dec 29 2026 Pau Aliagas <pau@xiboplayer.org> - 45-8
+- First build for Fedora 45. The release number moves so that the rebuilt
+  Fedora 44 package does not replace the published 44-7 under the same name.
+
 * Sat May 30 2026 Pau Aliagas <pau@xiboplayer.org> - 44-7
 - Record formal Fedora 44 support baseline (spec is _version-parameterised;
   matrix builds 43 + 44 in the same workflow run). F44 reached GA stable;
