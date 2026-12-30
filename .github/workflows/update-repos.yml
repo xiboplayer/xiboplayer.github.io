@@ -239,13 +239,17 @@ jobs:
               unset pkg_files
             done
 
-            # Generate single root-level Packages index (flat repo format)
-            (cd "$REPO_BASE" && dpkg-scanpackages --multiversion . /dev/null > Packages 2>/dev/null && gzip -9c Packages > Packages.gz)
+            # Generate single root-level Packages index (flat repo format).
+            # No Packages.gz or Sources.gz: the CDN keeps .gz files for four
+            # hours, so apt got an old index with the new Release file and
+            # refused both. The plain files are not kept, and are small.
+            rm -f "$REPO_BASE"/Packages.gz "$REPO_BASE"/Sources.gz
+            (cd "$REPO_BASE" && dpkg-scanpackages --multiversion . /dev/null > Packages 2>/dev/null)
             pkg_count=$(grep -c '^Package:' "$REPO_BASE/Packages" 2>/dev/null || echo 0)
             echo "    $pkg_count packages in root Packages index"
 
             # Generate Sources index (for deb-src) — scans .dsc files in source/ subdirs
-            (cd "$REPO_BASE" && dpkg-scansources . /dev/null > Sources 2>/dev/null && gzip -9c Sources > Sources.gz) || true
+            (cd "$REPO_BASE" && dpkg-scansources . /dev/null > Sources 2>/dev/null) || true
             src_count=$(grep -c '^Package:' "$REPO_BASE/Sources" 2>/dev/null || echo 0)
             echo "    $src_count source packages in Sources index"
 
@@ -259,12 +263,12 @@ jobs:
                 echo "Codename: $codename"
                 echo "Date: $(date -Ru)"
                 echo "MD5Sum:"
-                for f in Packages Packages.gz Sources Sources.gz; do
+                for f in Packages Sources; do
                   [ -f "$f" ] || continue
                   echo " $(md5sum "$f" | cut -d' ' -f1) $(wc -c < "$f") $f"
                 done
                 echo "SHA256:"
-                for f in Packages Packages.gz Sources Sources.gz; do
+                for f in Packages Sources; do
                   [ -f "$f" ] || continue
                   echo " $(sha256sum "$f" | cut -d' ' -f1) $(wc -c < "$f") $f"
                 done
