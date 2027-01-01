@@ -29,6 +29,9 @@ permissions:
   contents: read
 
 env:
+  # Cloudflare R2 accepts only its own region names. Without this the AWS
+  # client may take the region of the build machine, and R2 refuses it.
+  AWS_DEFAULT_REGION: auto
   # Fedora releases served from rpm/fedora/<N>/. Packages are built for
   # 44 and 45 only; 43 stays here so its existing packages keep being
   # indexed, and is dropped at Fedora 43's end of life.
@@ -54,6 +57,18 @@ jobs:
         run: dnf install -y createrepo_c dpkg dpkg-dev curl jq gnupg2 awscli2
 
       # ── Download current repo from R2 and regenerate metadata ────────
+      # The download steps skip a directory they cannot list, so a storage
+      # error would publish an index without its packages. Stop here instead.
+      - name: Check that R2 can be read
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+        run: |
+          aws s3 ls "$R2_BUCKET/rpm/" --endpoint-url "$R2_ENDPOINT" > /dev/null
+          aws s3 ls "$R2_BUCKET/deb/" --endpoint-url "$R2_ENDPOINT" > /dev/null
+
       - name: Download RPMs from R2
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
