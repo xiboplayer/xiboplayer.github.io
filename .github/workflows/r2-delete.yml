@@ -20,6 +20,11 @@ on:
 permissions:
   contents: read
 
+env:
+  # Cloudflare R2 accepts only its own region names. Without this the AWS
+  # client may take the region of the build machine, and R2 refuses it.
+  AWS_DEFAULT_REGION: auto
+
 jobs:
   delete:
     runs-on: ubuntu-latest
