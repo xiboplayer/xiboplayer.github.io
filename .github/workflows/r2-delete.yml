@@ -1,14 +1,16 @@
-name: Delete file from R2
+name: Delete from R2
 
-# One-off utility to delete a file from R2.
+# One-off utility to delete a file from R2, or the folder of a Fedora release
+# that is no longer served. A folder ends with "/".
 # Usage:
 #   gh workflow run r2-delete.yml -f path=deb/debian/trixie/amd64/xiboplayer-electron_0.2.0-1_amd64.deb
+#   gh workflow run r2-delete.yml -f path=rpm/fedora/43/ -f dry-run=true
 
 on:
   workflow_dispatch:
     inputs:
       path:
-        description: 'Path within the R2 bucket to delete (e.g. deb/debian/trixie/amd64/foo.deb)'
+        description: 'Path within the R2 bucket to delete (e.g. deb/debian/trixie/amd64/foo.deb or rpm/fedora/43/)'
         required: true
         type: string
       dry-run:
@@ -35,7 +37,7 @@ jobs:
           sudo apt-get install -y python3-pip
           pip install awscli --break-system-packages
 
-      - name: Delete file from R2
+      - name: Delete from R2
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
@@ -48,18 +50,27 @@ jobs:
           FULL="${BUCKET}/${PATH_TO_DELETE}"
           echo "Target: $FULL"
 
+          # Only folders that the repositories do not use any more.
+          RECURSIVE=()
+          if [[ "$PATH_TO_DELETE" == */ ]]; then
+            case "$PATH_TO_DELETE" in
+              rpm/fedora/43/|rpm/fedora/44/|deb/debian/trixie/all/|deb/ubuntu/24.04/all/) RECURSIVE=(--recursive) ;;
+              *) echo "ERROR: This folder may not be deleted: $PATH_TO_DELETE"; exit 1 ;;
+            esac
+          fi
+
           # Verify it exists
           if ! aws s3 ls "$FULL" --endpoint-url "$R2_ENDPOINT" 2>/dev/null | grep -q .; then
             echo "ERROR: Path not found: $FULL"
             exit 1
           fi
 
-          aws s3 ls "$FULL" --endpoint-url "$R2_ENDPOINT"
+          aws s3 ls "$FULL" "${RECURSIVE[@]}" --summarize --endpoint-url "$R2_ENDPOINT"
 
           if [ "$DRY_RUN" = "true" ]; then
             echo "[DRY-RUN] Would delete: $FULL"
             exit 0
           fi
 
-          aws s3 rm "$FULL" --endpoint-url "$R2_ENDPOINT"
+          aws s3 rm "$FULL" "${RECURSIVE[@]}" --endpoint-url "$R2_ENDPOINT"
           echo "Deleted: $FULL"
