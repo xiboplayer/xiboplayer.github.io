@@ -14,7 +14,7 @@ Build sources for the `xiboplayer-release` repo-config package
 - `build-deb.sh`, `debian/` — DEB build
 - `xiboplayer.repo`, `xiboplayer.sources`, `copr-keyd.repo` — shipped
   by the built package
-- `RPM-GPG-KEY-xiboplayer`, `xiboplayer.gpg` — public GPG keys
+- `RPM-GPG-KEY-xiboplayer` — public GPG key for dnf; the apt package takes `deb/DEB-GPG-KEY-xiboplayer.gpg`
 - `xiboplayer-release_*.deb` — pre-built artifacts kept in-tree for
   historical reference (the workflow rebuilds these on each tag).
 

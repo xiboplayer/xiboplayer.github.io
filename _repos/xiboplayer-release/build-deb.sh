@@ -7,7 +7,7 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-VERSION="1.0.2"
+VERSION="1.0.3"
 PKG_NAME="xiboplayer-release"
 PKG_DIR="/tmp/${PKG_NAME}_${VERSION}_all"
 
@@ -34,7 +34,8 @@ EOF
 
 # Install sources list and GPG key
 install -pm 0644 "$SCRIPT_DIR/xiboplayer.sources" "$PKG_DIR/etc/apt/sources.list.d/xiboplayer.sources"
-install -pm 0644 "$SCRIPT_DIR/xiboplayer.gpg" "$PKG_DIR/usr/share/keyrings/xiboplayer.gpg"
+# The published key itself: an own copy here stayed behind when the key changed.
+install -pm 0644 "$SCRIPT_DIR/../../deb/DEB-GPG-KEY-xiboplayer.gpg" "$PKG_DIR/usr/share/keyrings/xiboplayer.gpg"
 
 # Build
 dpkg-deb --build --root-owner-group "$PKG_DIR"
