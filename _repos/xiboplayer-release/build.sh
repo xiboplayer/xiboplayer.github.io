@@ -1,13 +1,13 @@
 #!/bin/bash
-# Build xiboplayer-release RPMs for multiple Fedora versions
+# Build the xiboplayer-release RPM
 # Usage: ./build.sh [version...]
-# Default: builds for Fedora 44 and 45
+# Default: builds for Fedora 45
 
 set -euo pipefail
 
 SPEC_DIR="$(cd "$(dirname "$0")" && pwd)"
 VERSIONS=("$@")
-[ ${#VERSIONS[@]} -gt 0 ] || VERSIONS=(44 45)
+[ ${#VERSIONS[@]} -gt 0 ] || VERSIONS=(45)
 
 # Setup rpmbuild tree
 mkdir -p ~/rpmbuild/{SPECS,SOURCES,BUILD,RPMS,SRPMS}
